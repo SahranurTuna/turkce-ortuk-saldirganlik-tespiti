@@ -1,0 +1,6 @@
+veri/
+modeller/
+*_ckpt/
+__pycache__/
+*.pyc
+.venv/

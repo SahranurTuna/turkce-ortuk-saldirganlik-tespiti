@@ -1,0 +1,12 @@
+# Python 3.10 ile denendi. GPU için torch'u CUDA sürümüne uygun kurun, ör.:
+#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1
+transformers==4.46.3
+huggingface-hub<1.0
+accelerate
+pandas
+numpy
+scikit-learn
+scipy
+lime
+gradio==5.9.1
