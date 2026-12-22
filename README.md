@@ -210,6 +210,26 @@ Arayüz, girilen yorumun tahmin edilen sınıfını, üç sınıfa ait model sko
 
 [Uygulama ekran görüntüleri](gorseller/)
 
+**Normal**
+
+![Arayüz: Normal örneği](gorseller/arayuz_normal.png)
+
+**Açık saldırganlık**
+
+![Arayüz: Açık saldırganlık örneği](gorseller/arayuz_acik.png)
+
+**Örtük saldırganlık**
+
+![Arayüz: Örtük saldırganlık örneği](gorseller/arayuz_ortuk.png)
+
+### 7. Testler
+
+Testler yalnız sentetik örnek veri kullanır; kayıtlı model yoksa BERTurk çıkarım testleri atlanır.
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ## Depo yapısı
 
 | Klasör / dosya | İçerik |
@@ -218,6 +238,7 @@ Arayüz, girilen yorumun tahmin edilen sınıfını, üç sınıfa ait model sko
 | [app/](app/) | Gradio prototipi |
 | [sonuclar/](sonuclar/) | Deney sonuçları ve karşılaştırmalar |
 | [gorseller/](gorseller/) | Arayüz ekran görüntüleri |
+| [tests/](tests/) | Otomatik testler ve sentetik örnek veri |
 | [arsiv_kod/](arsiv_kod/) | Veri hazırlama, etiketleme ve ayrıntılı deney betikleri |
 | [requirements.txt](requirements.txt) | Python bağımlılıkları |
 

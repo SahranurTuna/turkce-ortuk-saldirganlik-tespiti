@@ -1,6 +1,38 @@
+# Veri (ham yorumlar ve etiketli kümeler paylaşılmaz)
 veri/
+*.csv
+*.tsv
+*.xlsx
+*.parquet
+*.jsonl
+!tests/ornek_veri/*.csv
+
+# Model ağırlıkları ve eğitim çıktıları
 modeller/
 *_ckpt/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.npy
+
+# Gizli anahtarlar
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*api_key*
+*apikey*
+credentials*.json
+client_secret*.json
+token*.json
+secrets.*
+
+# Python
 __pycache__/
 *.pyc
 .venv/
+venv/

@@ -4,13 +4,15 @@ Sınıflar: 0 Normal, 1 Açık, 2 Örtük. Tüm sayılar proje dosyalarından he
 
 ## 1. Etiketleyici seçimi (pilot, 400 örnek; 150'si insan etiketli, kalibrasyonlu)
 
-| Etiketleyici | İnsan etiketine göre doğruluk (150) |
-|---|---|
-| Claude | %79 |
-| ChatGPT | %78 |
-| Gemma2 (yerel) | %49 |
+| Etiketleyici | İnsan etiketiyle uyum, kalibrasyon öncesi | İnsan etiketiyle uyum, kalibrasyon sonrası |
+|---|---|---|
+| Claude | %66 | %79 |
+| ChatGPT | %64 | %78 |
+| Gemma2 (yerel) | %40 | %49 |
 
-Claude+ChatGPT uzlaşısının kabul edilen örneklerdeki hata oranı ≈ %13 (normal %5, açık %25, örtük %20); Claude+Gemma2 ≈ %19. Seçilen çift: Claude + ChatGPT.
+**Kalibrasyon sonrası değerler bağımsız doğruluk değildir.** İki LLM'in de örtük, insanın normal dediği 17 örnek yeniden incelendi ve 16'sında insan kararı örtük olarak değiştirildi. Yalnız bu yöndeki ayrışmalar incelendiği için uyum LLM'ler lehine yükselmiştir. Doğrulama kümesi (144) de bu düzeltilmiş insan etiketlerini kullanır.
+
+Claude+ChatGPT uzlaşısının kabul edilen örneklerde insan etiketinden ayrışma oranı kalibrasyon öncesi ≈ %30, sonrası ≈ %13 (normal %5, açık %25, örtük %20); Claude+Gemma2 öncesi ≈ %37, sonrası ≈ %19. Seçilen çift: Claude + ChatGPT.
 
 ## 2. Veri aşamaları
 
@@ -31,7 +33,11 @@ Claude+ChatGPT uzlaşısının kabul edilen örneklerdeki hata oranı ≈ %13 (n
 
 ## 3. Model deneyleri
 
-XLM-R satırı dışında hepsi BERTurk (dbmdz/bert-base-turkish-cased), max_len 256, 4 epok, batch 16, fp16, bağlamsız. Değerler seed'ler arası ortalama ± standart sapma. Seçim kuralı: doğrulamada en yüksek ortalama macro F1 (önceden belirlendi). Test sütunları seçimde kullanılmadı.
+XLM-R satırı dışında hepsi BERTurk (dbmdz/bert-base-turkish-cased), max_len 256, 4 epok, batch 16, fp16, bağlamsız. Değerler seed'ler arası ortalama ± popülasyon standart sapmasıdır (ddof=0).
+
+Seçim kuralı: yapılandırmalar yalnız doğrulama kümesinde, ortak seed'ler üzerinde karşılaştırıldı; önce macro F1'e, eşitlikte örtük F1'e bakıldı. CE (lr 3e-5) ile 0,5 ağırlıklı aday yaklaşımı ortak iki seed'de (42 ve 7) aynı doğrulama macro F1'ini verdi (üç ondalıkla 0,659; dört ondalıkla 0,6591 ve 0,6589). Örtük F1'i daha yüksek olan (0,575; CE'de 0,517) ağırlıklı yaklaşım seçildi. Tablodaki 0.654, bu ayarın üçüncü seed'i (2026) de içeren ortalamasıdır; CE lr 3e-5 üçüncü seed'le çalıştırılmadı.
+
+Test sonuçları seçim ölçütü olarak kullanılmadı. Ancak önceki aşamaların test sonuçları görüldükten sonra yeni deneyler planlandı; bu sonuçlar deney planlamasını dolaylı olarak etkilemiş olabilir.
 
 | Model                                      |   Seed | Doğr. macro F1   | Doğr. örtük F1   | Test421 macro F1   | Test421 örtük F1   | Test v2.2 macro F1   | Test v2.2 örtük F1   |
 |:-------------------------------------------|-------:|:-----------------|:-----------------|:-------------------|:-------------------|:---------------------|:---------------------|
@@ -46,7 +52,7 @@ XLM-R satırı dışında hepsi BERTurk (dbmdz/bert-base-turkish-cased), max_len
 | A1 + ayrışan örtük adayı (w 0.5) [SEÇİLEN] |      3 | 0.654 ± 0.007    | 0.553 ± 0.035    | 0.647 ± 0.009      | 0.311 ± 0.025      | 0.703 ± 0.005        | 0.392 ± 0.013        |
 | A2 (+1.222 OffensEval)                     |      3 | 0.626 ± 0.021    | 0.478 ± 0.082    | 0.651 ± 0.031      | 0.277 ± 0.084      | 0.721 ± 0.029        | 0.394 ± 0.071        |
 | A2 + ayrışan örtük adayı (w 0.5)           |      3 | 0.627 ± 0.019    | 0.522 ± 0.028    | 0.647 ± 0.007      | 0.345 ± 0.042      | 0.704 ± 0.017        | 0.412 ± 0.006        |
-| XLM-R large (A1 verisi, Colab)              |      3 | 0.611 ± 0.035    | 0.444 ± 0.097    | 0.640 ± 0.015      | 0.260 ± 0.040      | 0.702 ± 0.010        | 0.363 ± 0.018        |
+| XLM-R large (A1 verisi, Colab)              |      3 | 0.611 ± 0.029    | 0.444 ± 0.079    | 0.640 ± 0.013      | 0.260 ± 0.032      | 0.702 ± 0.008        | 0.363 ± 0.015        |
 | Eski nihai model (v1)                      |      1 | –                | –                | 0.659              | 0.383              | 0.702                | 0.436                |
 
 Ek denemeler (tabloda ayrı satır değil):
@@ -55,6 +61,8 @@ Ek denemeler (tabloda ayrı satır değil):
 - Aynı ayarla tekrarlanan koşular (A1 ilk BERTurk ile "deney tekrarı") GPU belirlenimsizliği nedeniyle farklı sonuç verdi; seed oynaklığı ±0,03–0,08 örtük F1 düzeyinde.
 
 ## 4. Seçilen model: A1 + ayrışan örtük adayı (w 0.5), 3 seed ortalaması
+
+Bu bölüm seçim aşamasındaki ilk koşulara aittir. Aynı ayarın yeniden eğitilip kaydedilen nihai modelinin değerleri 7. bölümdedir.
 
 Zararsız ironiyi örtük tahmin etme oranı (doğrulama): 1/7 (her seed). Test alt kümeleri macro F1: LLM uzlaşısı 347 → 0,703; insan kararı 74 → 0,383.
 
@@ -112,7 +120,7 @@ Sınıf bazında ölçütler ve ortalama karışıklık matrisleri (3 seed ortal
 
 ## 7. Teslim öncesi ek deneyler (22 Aralık)
 
-Hepsi bağlamsız BERTurk, A1 eğitim verisi + ayrışan örtük adayları (0,5 ağırlık), CE, lr 3e-5, 3 seed. Seçim yalnız doğrulamayla.
+BERTurk satırlarının hepsi bağlamsız BERTurk, A1 eğitim verisi + ayrışan örtük adayları (0,5 ağırlık), CE, lr 3e-5, 3 seed; ± değerleri popülasyon standart sapmasıdır (ddof=0). Seçim yalnız doğrulamayla.
 
 | Model | Seed | Doğr. macro F1 | Doğr. örtük F1 | Test421 macro F1 | Test421 örtük F1 | Test v2.2 macro F1 | Test v2.2 örtük F1 |
 |---|---|---|---|---|---|---|---|
@@ -128,7 +136,7 @@ Hepsi bağlamsız BERTurk, A1 eğitim verisi + ayrışan örtük adayları (0,5 
 - **Aşırı harf tekrarı**: ön işlemede yoktu (eğitim örneklerinin %3,4'ü, doğrulamanın %4,2'si, testin %3,1'i). 3+ aynı harf 2'ye indirildi (Türkçe çift harfli kelimeler bozulmaz, vurgu korunur). Doğrulamada macro F1'i düşürdü (0,654 → 0,615), TF-IDF'te de fayda yok; nihai modelde kullanılmadı. Kullanıcı etiketleri (@USER), bağlantılar (<URL>) maskelenir; emoji ve noktalama korunur.
 - **Klasik temel** (kod\30): TF-IDF kelime 1–2 + karakter 2–5 gram, sınıf dengeli; C doğrulamayla seçildi (0,1–10). BERTurk test 421'de macro F1'de ~0,10 önde.
 - **Nihai model** aynı ayarın yeniden eğitimi; GPU belirlenimsizliği nedeniyle önceki koşulardan biraz farklı (test 421 macro 0,647 → 0,668). Dağıtım için doğrulamada en iyi seed (42) kaydedildi: v2\modeller\nihai_yok_norm0_s42.
-- **Bağlam deneyi** (Sahra, Colab, 3 seed, doğrulama 144): bağlamlı/bağlamsız macro 0,630 / 0,625 (fark +0,004 ± 0,035), örtük 0,445 / 0,454 (fark −0,009 ± 0,092). Bağlamı olan 43 örnekte fark macro −0,051 ± 0,120, örtük −0,141 ± 0,291. Karıştırma testi (seed 42, 20 tekrar): gerçek bağlam örtük F1 0,526, karıştırılmış 0,488 ± 0,067. Kazanç gösterilemedi; nihai model bağlamsız. Not: etiketleyiciler bağlamın bir kısmını görmeden karar vermiş olabilir; bu, bağlamın faydasını ölçmeyi zorlaştırır.
+- **Bağlam deneyi** (Sahra, Colab, 3 seed, doğrulama 144): bağlamlı/bağlamsız macro 0,630 / 0,625 (fark +0,004 ± 0,035), örtük 0,445 / 0,454 (fark −0,009 ± 0,092). Bağlamı olan 43 örnekte fark macro −0,051 ± 0,120, örtük −0,141 ± 0,291. Karıştırma testi (seed 42, 20 tekrar): gerçek bağlam örtük F1 0,526, karıştırılmış 0,488 ± 0,067. 144 örnekteki farkların ± değerleri örneklem standart sapmasıdır (ddof=1). Kazanç gösterilemedi; nihai model bağlamsız. Not: etiketleyiciler bağlamın bir kısmını görmeden karar vermiş olabilir; bu, bağlamın faydasını ölçmeyi zorlaştırır.
 - **Soft-label deneyi** zaman nedeniyle yapılmadı (ayrışan adayları 0,5 ağırlıkla eklemek bunun basit bir biçimi).
 
 ### Nihai model, test 421'de kaynak bazında (3 seed ortalaması)
@@ -188,6 +196,8 @@ Yorum:
 - Eğitime eklenen: ilk YouTube kümesinin belirsiz olmayan 142 yorumu (seed42 dosyası, ağırlık 1). Diğer ayarlar nihai modelle aynı. Model seçimi yine yalnız doğrulama (144).
 - Yeni test kümesi: 150 yeni YouTube yorumu (seed43 dosyası, insan etiketi). 13'ü belirsiz (−1), çıkarıldı; 137 örnek kaldı: 64 Normal / 29 Açık / 44 Örtük. human_uncertain işaretli örnek yok.
 - Çakışma kontrolü: ilk 150 ile ortak video 0, ortak yorum kimliği 0, yakın tekrar (char 3–5 gram kosinüs ≥ 0,80) 0. Eğitim verisiyle yakın tekrar 0. İlk 150'nin doğrulama/test 421 ile yakın tekrarı 0.
+
+± değerleri popülasyon standart sapmasıdır (ddof=0).
 
 | Model (3 seed) | Doğr. macro | Doğr. örtük | Test421 macro | Test421 örtük | v2.2 macro | v2.2 örtük | YT-yeni macro | YT-yeni örtük |
 |---|---|---|---|---|---|---|---|---|
