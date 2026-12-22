@@ -182,3 +182,22 @@ Yorum:
 - YouTube'da örtük oranı (%42) eğitim verisindekinden (%10) çok yüksek; dağılım farkı var. Model örtük dediğinde çoğunlukla haklı (kesinlik ~0,68–0,77) ama örtüklerin yalnız ~%20'sini yakalıyor; kaçırdıklarının çoğunu Normal sanıyor.
 - BERTurk klasik modellerden yine önde (macro 0,505 vs 0,44), ama tüm modeller tweet tabanlı testlere göre belirgin düşük: alan farkı (YouTube yorumu ↔ tweet) ve güncel konular.
 - Etiketler tek kişiye ait ve ikinci etiketleyiciyle karşılaştırılmadı; sınıf başına örnek az (Açık 18), aralıklar geniş.
+
+## 8. YouTube verisini eğitime ekleme deneyi (22.12.2026)
+
+- Eğitime eklenen: ilk YouTube kümesinin belirsiz olmayan 142 yorumu (seed42 dosyası, ağırlık 1). Diğer ayarlar nihai modelle aynı. Model seçimi yine yalnız doğrulama (144).
+- Yeni test kümesi: 150 yeni YouTube yorumu (seed43 dosyası, insan etiketi). 13'ü belirsiz (−1), çıkarıldı; 137 örnek kaldı: 64 Normal / 29 Açık / 44 Örtük. human_uncertain işaretli örnek yok.
+- Çakışma kontrolü: ilk 150 ile ortak video 0, ortak yorum kimliği 0, yakın tekrar (char 3–5 gram kosinüs ≥ 0,80) 0. Eğitim verisiyle yakın tekrar 0. İlk 150'nin doğrulama/test 421 ile yakın tekrarı 0.
+
+| Model (3 seed) | Doğr. macro | Doğr. örtük | Test421 macro | Test421 örtük | v2.2 macro | v2.2 örtük | YT-yeni macro | YT-yeni örtük |
+|---|---|---|---|---|---|---|---|---|
+| Nihai (YouTube'suz) | 0.654 ± 0.029 | 0.543 ± 0.067 | 0.668 ± 0.011 | 0.339 ± 0.014 | 0.724 ± 0.010 | 0.422 ± 0.012 | 0.587 ± 0.016 | 0.450 ± 0.046 |
+| YouTube 150 eklenmiş | 0.627 ± 0.041 | 0.510 ± 0.088 | 0.629 ± 0.017 | 0.274 ± 0.066 | 0.691 ± 0.010 | 0.372 ± 0.034 | 0.555 ± 0.033 | 0.400 ± 0.082 |
+
+Seed 42 karışıklık matrisi, yeni YouTube testi (satır gerçek, sütun tahmin; Normal/Açık/Örtük):
+- Nihai: [57,1,6] / [11,13,5] / [25,1,18]. Örtük P 0,621, R 0,409, F1 0,493.
+- YouTube eklenmiş: [57,2,5] / [10,13,6] / [25,2,17]. Örtük P 0,607, R 0,386, F1 0,472.
+
+3 seed ortalaması, yeni YouTube testi: nihai örtük P 0,651 / R 0,348; YouTube eklenmiş örtük P 0,532 / R 0,326.
+
+Yorum: 142 YouTube yorumu eklemek hiçbir kümede iyileşme sağlamadı; doğrulamada da düştü (0,654 → 0,627). Farklar seed oynaklığıyla aynı büyüklükte (yaklaşık 1 standart sapma), bu yüzden "kötüleştirdi" demek yerine "iyileşme görülmedi" demek doğru. Nihai model değişmedi. Mevcut nihai model yeni YouTube kümesinde macro F1 0,587 aldı; ilk YouTube kümesindeki 0,505 sonucu da raporda kalıyor (iki kümede örtük oranı farklı: %32 ve %42). Asıl hata türü değişmedi: örtük yorumların çoğu Normal tahmin ediliyor.
